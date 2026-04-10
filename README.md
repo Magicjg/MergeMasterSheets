@@ -47,18 +47,26 @@ pip install -r requirements.txt
 El script genera:
 
 - `dist\MergeMasterSheets\MergeMasterSheets.exe`
-- `dist\MergeMasterSheets-v1.0-windows-x64.zip`
+- `dist\MergeMasterSheets-v1.0.1-windows-x64.zip`
+- `dist\MergeMasterSheets-Setup-v1.0.1.exe`
+
+## Instalar como app en Windows
+
+Descarga y ejecuta el instalador `.exe` del release. La instalacion crea acceso directo, entrada en el menu Inicio y desinstalador.
+
+La version instalada guarda sus preferencias en `%APPDATA%\MergeMasterSheets\config.json`.
 
 ## Archivos del proyecto
 
 - `MergeMasterSheets.py`: aplicacion principal
 - `MergeMasterSheets.spec`: configuracion de `PyInstaller` para el build de Windows
-- `build_windows.ps1`: script para generar el ejecutable
+- `MergeMasterSheetsInstaller.iss`: script de `Inno Setup` para generar el instalador
+- `build_windows.ps1`: script para generar el ejecutable portable, el ZIP y el instalador
 - `requirements.txt`: dependencias del proyecto
 - `LICENSE`: licencia MIT del proyecto
 - `.vscode/settings.json`: configura VS Code para usar la `.venv` local
 
 ## Notas
 
-- `config.json` se genera localmente para guardar preferencias y no se sube al repo.
+- `config.json` se guarda junto al proyecto al ejecutar desde codigo fuente y en `%APPDATA%\MergeMasterSheets` al usar el build instalado.
 - Los archivos de prueba y temporales tambien quedan fuera del repo por `.gitignore`.

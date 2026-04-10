@@ -1,5 +1,5 @@
 APP_NAME = "MergeMasterSheets"
-APP_VERSION = "1.0"
+APP_VERSION = "1.0.1"
 
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
@@ -10,6 +10,7 @@ import os
 import posixpath
 import re
 import subprocess
+import sys
 import unicodedata
 import zipfile
 from xml.etree import ElementTree as ET
@@ -34,8 +35,14 @@ try:
 except Exception:
     OPENPYXL_AVAILABLE = False
 
+def get_config_file():
+    if getattr(sys, "frozen", False):
+        appdata_root = Path(os.getenv("APPDATA") or str(Path.home()))
+        return appdata_root / APP_NAME / "config.json"
+    return Path(__file__).resolve().parent / "config.json"
 
-CONFIG_FILE = Path("config.json")
+
+CONFIG_FILE = get_config_file()
 PROJECT_EXTENSION = ".mms.json"
 PREVIEW_LIMIT = 150
 SUPPORTED_EXTENSIONS = {".csv", ".xlsx"}
@@ -860,6 +867,7 @@ class MergeMasterSheetsApp:
         self.config_data["open_result_after_save"] = self.open_result_var.get()
         self.config_data["open_folder_after_save"] = self.open_folder_var.get()
         self.config_data["theme"] = self.current_theme
+        CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
         with open(CONFIG_FILE, "w", encoding="utf-8") as handle:
             json.dump(self.config_data, handle, indent=4, ensure_ascii=False)
 

@@ -3,10 +3,15 @@ $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $pythonExe = Join-Path $projectRoot ".venv\Scripts\python.exe"
 $specFile = Join-Path $projectRoot "MergeMasterSheets.spec"
+$installerScript = Join-Path $projectRoot "MergeMasterSheetsInstaller.iss"
 $mainScript = Join-Path $projectRoot "MergeMasterSheets.py"
 $buildDir = Join-Path $projectRoot "build"
 $distDir = Join-Path $projectRoot "dist"
 $appDir = Join-Path $distDir "MergeMasterSheets"
+$isccPath = @(
+    "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+    "C:\Program Files\Inno Setup 6\ISCC.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
 
 if (-not (Test-Path $pythonExe)) {
     throw "No se encontro la .venv del proyecto en $pythonExe"
@@ -20,6 +25,10 @@ if (-not (Test-Path $mainScript)) {
     throw "No se encontro el archivo principal en $mainScript"
 }
 
+if (-not (Test-Path $installerScript)) {
+    throw "No se encontro el script del instalador en $installerScript"
+}
+
 Push-Location $projectRoot
 try {
     $sourceText = Get-Content -LiteralPath $mainScript -Raw
@@ -30,6 +39,7 @@ try {
 
     $appVersion = $versionMatch.Groups[1].Value
     $archiveFile = Join-Path $distDir "MergeMasterSheets-v$appVersion-windows-x64.zip"
+    $setupFile = Join-Path $distDir "MergeMasterSheets-Setup-v$appVersion.exe"
     $distExePath = Join-Path $appDir "MergeMasterSheets.exe"
     $runningBuildProcess = Get-CimInstance Win32_Process -Filter "Name = 'MergeMasterSheets.exe'" |
         Where-Object { $_.ExecutablePath -eq $distExePath }
@@ -49,12 +59,33 @@ try {
         exit $LASTEXITCODE
     }
 
+    $bundledConfig = Join-Path $appDir "config.json"
+    if (Test-Path $bundledConfig) {
+        Remove-Item -LiteralPath $bundledConfig -Force
+    }
+
     Compress-Archive -LiteralPath $appDir -DestinationPath $archiveFile -Force
+
+    if ($isccPath) {
+        & $isccPath `
+            "/DMyAppVersion=$appVersion" `
+            "/DMySourceDir=$appDir" `
+            "/DMyOutputDir=$distDir" `
+            $installerScript
+        if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+        }
+    }
 
     Write-Host ""
     Write-Host "Build completado."
     Write-Host "Carpeta: $appDir"
     Write-Host "ZIP: $archiveFile"
+    if ($isccPath) {
+        Write-Host "SETUP: $setupFile"
+    } else {
+        Write-Host "SETUP: Inno Setup no encontrado, se omitio el instalador."
+    }
 } finally {
     Pop-Location
 }
