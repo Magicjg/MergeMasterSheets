@@ -3,6 +3,8 @@ __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
+build/
+dist/
 
 config.json
 tmp_validation/
