@@ -1,6 +1,6 @@
 #define MyAppName "MergeMasterSheets"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.1"
+  #define MyAppVersion "1.0.2"
 #endif
 #define MyAppPublisher "Alan Juarez"
 #define MyAppExeName "MergeMasterSheets.exe"
@@ -23,6 +23,7 @@ DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 LicenseFile=LICENSE
+SetupIconFile=assets\app-icon.ico
 OutputDir={#MyOutputDir}
 OutputBaseFilename={#MyOutputBaseFilename}
 WizardStyle=modern

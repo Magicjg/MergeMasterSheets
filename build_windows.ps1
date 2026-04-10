@@ -5,6 +5,7 @@ $pythonExe = Join-Path $projectRoot ".venv\Scripts\python.exe"
 $specFile = Join-Path $projectRoot "MergeMasterSheets.spec"
 $installerScript = Join-Path $projectRoot "MergeMasterSheetsInstaller.iss"
 $mainScript = Join-Path $projectRoot "MergeMasterSheets.py"
+$iconFile = Join-Path $projectRoot "assets\app-icon.ico"
 $buildDir = Join-Path $projectRoot "build"
 $distDir = Join-Path $projectRoot "dist"
 $appDir = Join-Path $distDir "MergeMasterSheets"
@@ -23,6 +24,10 @@ if (-not (Test-Path $specFile)) {
 
 if (-not (Test-Path $mainScript)) {
     throw "No se encontro el archivo principal en $mainScript"
+}
+
+if (-not (Test-Path $iconFile)) {
+    throw "No se encontro el icono de la aplicacion en $iconFile"
 }
 
 if (-not (Test-Path $installerScript)) {

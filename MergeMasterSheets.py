@@ -1,5 +1,5 @@
 APP_NAME = "MergeMasterSheets"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
@@ -42,7 +42,14 @@ def get_config_file():
     return Path(__file__).resolve().parent / "config.json"
 
 
+def get_resource_path(relative_path):
+    base_path = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return base_path / relative_path
+
+
 CONFIG_FILE = get_config_file()
+APP_ICON_ICO = get_resource_path("assets/app-icon.ico")
+APP_ICON_PNG = get_resource_path("assets/app-icon.png")
 PROJECT_EXTENSION = ".mms.json"
 PREVIEW_LIMIT = 150
 SUPPORTED_EXTENSIONS = {".csv", ".xlsx"}
@@ -754,10 +761,8 @@ class MergeMasterSheetsApp:
         self.root.title(APP_NAME)
         self.root.geometry("1380x860")
         self.root.minsize(1120, 700)
-        try:
-            self.root.iconbitmap("icono.ico")
-        except Exception:
-            pass
+        self._window_icon = None
+        self.apply_window_icon()
 
         self.files = []
         self.data_cache = {}
@@ -781,6 +786,16 @@ class MergeMasterSheetsApp:
         self.create_widgets()
         self.update_summary()
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
+
+    def apply_window_icon(self):
+        try:
+            if APP_ICON_ICO.exists():
+                self.root.iconbitmap(default=str(APP_ICON_ICO))
+            if APP_ICON_PNG.exists():
+                self._window_icon = tk.PhotoImage(file=str(APP_ICON_PNG))
+                self.root.iconphoto(True, self._window_icon)
+        except Exception:
+            self._window_icon = None
 
     def get_theme_colors(self):
         if self.current_theme == "dark":

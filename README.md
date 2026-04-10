@@ -1,11 +1,15 @@
 # MergeMasterSheets
 
+[<img src="assets/app-icon.png" alt="MergeMasterSheets icon" width="128">](https://github.com/Magicjg/MergeMasterSheets/releases/latest)
+
 [![Release](https://img.shields.io/github/v/release/Magicjg/MergeMasterSheets?display_name=tag)](https://github.com/Magicjg/MergeMasterSheets/releases/latest)
 [![License](https://img.shields.io/github/license/Magicjg/MergeMasterSheets)](LICENSE)
 
 Aplicacion de escritorio en Python para unir, revisar y transformar archivos `CSV` y `XLSX`.
 
 [Descargar ultimo build para Windows](https://github.com/Magicjg/MergeMasterSheets/releases/latest)
+
+![Vista principal de MergeMasterSheets](assets/app-screenshot.png)
 
 ## Funciones
 
@@ -47,8 +51,8 @@ pip install -r requirements.txt
 El script genera:
 
 - `dist\MergeMasterSheets\MergeMasterSheets.exe`
-- `dist\MergeMasterSheets-v1.0.1-windows-x64.zip`
-- `dist\MergeMasterSheets-Setup-v1.0.1.exe`
+- `dist\MergeMasterSheets-v1.0.2-windows-x64.zip`
+- `dist\MergeMasterSheets-Setup-v1.0.2.exe`
 
 ## Instalar como app en Windows
 

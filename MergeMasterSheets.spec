@@ -2,11 +2,16 @@
 
 # PyInstaller ya incluye hooks para openpyxl y tkinterdnd2, asi que
 # dejamos el spec simple y reproducible para Windows.
+icon_file = "assets/app-icon.ico"
+
 a = Analysis(
     ["MergeMasterSheets.py"],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[
+        (icon_file, "assets"),
+        ("assets/app-icon.png", "assets"),
+    ],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -28,6 +33,7 @@ exe = EXE(
     strip=False,
     upx=True,
     console=False,
+    icon=icon_file,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
