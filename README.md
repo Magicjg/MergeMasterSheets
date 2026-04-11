@@ -54,6 +54,23 @@ El script genera:
 - `dist\MergeMasterSheets-v1.0.2-windows-x64.zip`
 - `dist\MergeMasterSheets-Setup-v1.0.2.exe`
 
+## Firmar el instalador y el ejecutable
+
+Si tienes un certificado `.pfx`, el mismo script puede firmar automaticamente `MergeMasterSheets.exe` y `MergeMasterSheets-Setup-*.exe`.
+
+```powershell
+$env:MMS_SIGN_PFX_PATH="C:\ruta\tu-certificado.pfx"
+$env:MMS_SIGN_PFX_PASSWORD="tu-password"
+$env:MMS_SIGN_TIMESTAMP_URL="http://timestamp.digicert.com"
+.\build_windows.ps1
+```
+
+Notas:
+
+- `MMS_SIGN_TIMESTAMP_URL` es opcional; si no la defines, el script usa `http://timestamp.digicert.com`.
+- Sin certificado, Windows seguira mostrando `editor desconocido` y SmartScreen puede bloquear el instalador.
+- La firma ayuda con la confianza del sistema, pero la reputacion de SmartScreen mejora con el tiempo y con descargas validas.
+
 ## Instalar como app en Windows
 
 Descarga y ejecuta el instalador `.exe` del release. La instalacion crea acceso directo, entrada en el menu Inicio y desinstalador.

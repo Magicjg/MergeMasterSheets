@@ -9,10 +9,68 @@ $iconFile = Join-Path $projectRoot "assets\app-icon.ico"
 $buildDir = Join-Path $projectRoot "build"
 $distDir = Join-Path $projectRoot "dist"
 $appDir = Join-Path $distDir "MergeMasterSheets"
+$signToolPath = @(
+    "C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe",
+    "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\signtool.exe",
+    "C:\Program Files (x86)\Windows Kits\10\bin\x64\signtool.exe",
+    "C:\Program Files (x86)\Windows Kits\10\App Certification Kit\signtool.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
 $isccPath = @(
     "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
     "C:\Program Files\Inno Setup 6\ISCC.exe"
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+function Invoke-CodeSigning {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string[]]$FilesToSign
+    )
+
+    $certificatePath = $env:MMS_SIGN_PFX_PATH
+    $certificatePassword = $env:MMS_SIGN_PFX_PASSWORD
+    $timestampUrl = $env:MMS_SIGN_TIMESTAMP_URL
+
+    if (-not $certificatePath) {
+        Write-Host "Firma: omitida (define MMS_SIGN_PFX_PATH para activar code signing)."
+        return
+    }
+
+    if (-not (Test-Path $certificatePath)) {
+        throw "No se encontro el certificado PFX en MMS_SIGN_PFX_PATH: $certificatePath"
+    }
+
+    if (-not $signToolPath) {
+        throw "No se encontro signtool.exe. Instala Windows SDK para firmar binarios."
+    }
+
+    if (-not $certificatePassword) {
+        throw "Falta MMS_SIGN_PFX_PASSWORD para firmar el build."
+    }
+
+    if (-not $timestampUrl) {
+        $timestampUrl = "http://timestamp.digicert.com"
+    }
+
+    foreach ($filePath in $FilesToSign) {
+        if (-not (Test-Path $filePath)) {
+            throw "No se encontro el archivo para firmar: $filePath"
+        }
+
+        & $signToolPath sign `
+            /fd SHA256 `
+            /f $certificatePath `
+            /p $certificatePassword `
+            /tr $timestampUrl `
+            /td SHA256 `
+            $filePath
+
+        if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+        }
+    }
+
+    Write-Host "Firma: completada."
+}
 
 if (-not (Test-Path $pythonExe)) {
     throw "No se encontro la .venv del proyecto en $pythonExe"
@@ -69,6 +127,7 @@ try {
         Remove-Item -LiteralPath $bundledConfig -Force
     }
 
+    Invoke-CodeSigning -FilesToSign @($distExePath)
     Compress-Archive -LiteralPath $appDir -DestinationPath $archiveFile -Force
 
     if ($isccPath) {
@@ -80,6 +139,8 @@ try {
         if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
         }
+
+        Invoke-CodeSigning -FilesToSign @($setupFile)
     }
 
     Write-Host ""
@@ -90,6 +151,11 @@ try {
         Write-Host "SETUP: $setupFile"
     } else {
         Write-Host "SETUP: Inno Setup no encontrado, se omitio el instalador."
+    }
+    if ($env:MMS_SIGN_PFX_PATH) {
+        Write-Host "SIGN: firmado con certificado configurado."
+    } else {
+        Write-Host "SIGN: build sin firma digital."
     }
 } finally {
     Pop-Location
