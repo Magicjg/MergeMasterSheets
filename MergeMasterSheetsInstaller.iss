@@ -1,6 +1,6 @@
 #define MyAppName "MergeMasterSheets"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.2"
+  #define MyAppVersion "1.0.3"
 #endif
 #define MyAppPublisher "Alan Juarez"
 #define MyAppExeName "MergeMasterSheets.exe"

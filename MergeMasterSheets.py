@@ -1,5 +1,5 @@
 APP_NAME = "MergeMasterSheets"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 
 from dataclasses import dataclass, field
 from datetime import date, datetime, time

@@ -9,6 +9,7 @@ $iconFile = Join-Path $projectRoot "assets\app-icon.ico"
 $buildDir = Join-Path $projectRoot "build"
 $distDir = Join-Path $projectRoot "dist"
 $appDir = Join-Path $distDir "MergeMasterSheets"
+$buildInstaller = $env:MMS_BUILD_INSTALLER -eq "1"
 $signToolPath = @(
     "C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe",
     "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\signtool.exe",
@@ -130,7 +131,7 @@ try {
     Invoke-CodeSigning -FilesToSign @($distExePath)
     Compress-Archive -LiteralPath $appDir -DestinationPath $archiveFile -Force
 
-    if ($isccPath) {
+    if ($buildInstaller -and $isccPath) {
         & $isccPath `
             "/DMyAppVersion=$appVersion" `
             "/DMySourceDir=$appDir" `
@@ -147,10 +148,12 @@ try {
     Write-Host "Build completado."
     Write-Host "Carpeta: $appDir"
     Write-Host "ZIP: $archiveFile"
-    if ($isccPath) {
+    if ($buildInstaller -and $isccPath) {
         Write-Host "SETUP: $setupFile"
-    } else {
+    } elseif ($buildInstaller) {
         Write-Host "SETUP: Inno Setup no encontrado, se omitio el instalador."
+    } else {
+        Write-Host "SETUP: omitido (define MMS_BUILD_INSTALLER=1 para generarlo)."
     }
     if ($env:MMS_SIGN_PFX_PATH) {
         Write-Host "SIGN: firmado con certificado configurado."

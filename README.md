@@ -11,6 +11,16 @@ Aplicacion de escritorio en Python para unir, revisar y transformar archivos `CS
 
 ![Vista principal de MergeMasterSheets](assets/app-screenshot.png)
 
+## Descarga recomendada
+
+La forma recomendada de usar MergeMasterSheets es el build portable:
+
+1. Descarga el archivo `MergeMasterSheets-v1.0.3-windows-x64.zip`
+2. Extrae la carpeta
+3. Ejecuta `MergeMasterSheets.exe`
+
+Asi evitas la friccion del instalador y normalmente hay menos bloqueos de confianza en Windows.
+
 ## Funciones
 
 - Unir varios archivos por encabezados
@@ -51,8 +61,7 @@ pip install -r requirements.txt
 El script genera:
 
 - `dist\MergeMasterSheets\MergeMasterSheets.exe`
-- `dist\MergeMasterSheets-v1.0.2-windows-x64.zip`
-- `dist\MergeMasterSheets-Setup-v1.0.2.exe`
+- `dist\MergeMasterSheets-v1.0.3-windows-x64.zip`
 
 ## Firmar el instalador y el ejecutable
 
@@ -73,7 +82,16 @@ Notas:
 
 ## Instalar como app en Windows
 
-Descarga y ejecuta el instalador `.exe` del release. La instalacion crea acceso directo, entrada en el menu Inicio y desinstalador.
+El instalador sigue disponible como opcion secundaria, pero ya no es la ruta recomendada.
+
+Si aun quieres generarlo localmente:
+
+```powershell
+$env:MMS_BUILD_INSTALLER="1"
+.\build_windows.ps1
+```
+
+La instalacion crea acceso directo, entrada en el menu Inicio y desinstalador.
 
 La version instalada guarda sus preferencias en `%APPDATA%\MergeMasterSheets\config.json`.
 
